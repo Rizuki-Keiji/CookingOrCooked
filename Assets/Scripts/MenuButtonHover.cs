@@ -25,7 +25,7 @@ public class MenuButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExit
     }
 
     // This ensures the button completely resets its size and text alpha 
-    // when the menu is swiped closed, so it's perfectly circular the next time you open it.
+    // when the menu is swiped closed.
     void OnDisable()
     {
         if (isInitialized)
@@ -82,9 +82,6 @@ public class MenuButtonHover : MonoBehaviour, IPointerEnterHandler, IPointerExit
         while (time < animSpeed) 
         {
             time += Time.deltaTime;
-            
-            // Upgrade: Using SmoothStep instead of normal Lerp adds a subtle ease-in/ease-out
-            // making the button expansion feel significantly more polished and "bouncy"
             float t = Mathf.SmoothStep(0f, 1f, time / animSpeed); 
             
             // Expand the background pill
