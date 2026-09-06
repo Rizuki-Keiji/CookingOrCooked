@@ -28,7 +28,6 @@
   <Project Path="Unity.RenderPipelines.Core.Editor.csproj" />
   <Project Path="Unity.VisualStudio.Editor.csproj" />
   <Project Path="Unity.Timeline.Editor.csproj" />
-  <Project Path="Unity.XR.Oculus.Editor.csproj" />
   <Project Path="Meta.WitAi.csproj" />
   <Project Path="meta.xr.ai.mcpbridge.csproj" />
   <Project Path="Unity.XR.Interaction.Toolkit.Editor.csproj" />
@@ -130,7 +129,6 @@
   <Project Path="Unity.2D.Sprite.Editor.csproj" />
   <Project Path="meta.xr.ai.mcpbridge.telemetry.csproj" />
   <Project Path="Meta.XR.MultiplayerBlocks.Shared.Editor.csproj" />
-  <Project Path="Unity.XR.Oculus.csproj" />
   <Project Path="MetaXRSimulatorCore.Editor.csproj" />
   <Project Path="Meta.XR.ImmersiveDebugger.DevAgent.Tools.csproj" />
   <Project Path="Unity.AppUI.Navigation.csproj" />

@@ -12,13 +12,11 @@ public class UIAnimation : MonoBehaviour
     public float startY = 300f; 
 
     [Header("Open Animation (Cascade)")]
-    [Tooltip("Delay between each button appearing")]
     public float cascadeDelay = 0.05f;
     public float slideSpeed = 12f;
-    [Tooltip("How far above their final slot they start sliding from")]
     public float spawnOffset = 60f; 
 
-    [Header("Close Animation (Swipe Left)")]
+    [Header("Close Animation (Dynamic Swipe)")]
     public float closeSwipeDistance = 500f;
     public float closeSpeed = 15f;
 
@@ -29,7 +27,6 @@ public class UIAnimation : MonoBehaviour
 
     void Awake()
     {
-        // RequireComponent ensures this is automatically added
         canvasGroup = GetComponent<CanvasGroup>();
         panelRect = GetComponent<RectTransform>();
         originalPanelPos = panelRect.anchoredPosition;
@@ -42,33 +39,26 @@ public class UIAnimation : MonoBehaviour
         currentAnimation = StartCoroutine(CascadeOpenRoutine());
     }
 
-    public void PlayCloseAnimation(System.Action onComplete)
+    // Now accepts a Vector2 direction from the Sensor!
+    public void PlayCloseAnimation(Vector2 swipeDirection, System.Action onComplete)
     {
         StopAllCoroutines();
-        currentAnimation = StartCoroutine(SwipeCloseRoutine(onComplete));
+        currentAnimation = StartCoroutine(SwipeCloseRoutine(swipeDirection, onComplete));
     }
 
     private IEnumerator CascadeOpenRoutine()
     {
-        // Reset panel to starting position and full opacity
         canvasGroup.alpha = 1f;
         panelRect.anchoredPosition = originalPanelPos;
 
-        // Pre-calculate positions and hide buttons
         Vector2[] targetPositions = new Vector2[menuButtons.Length];
         for (int i = 0; i < menuButtons.Length; i++)
         {
-            // Calculate final resting spot
             targetPositions[i] = new Vector2(0, startY - (i * spacing));
-            
-            // Move it slightly up so it can drop down
             menuButtons[i].anchoredPosition = new Vector2(0, targetPositions[i].y + spawnOffset);
-            
-            // Set scale to 0 for a pop-in effect (or you can just use SetActive(false))
             menuButtons[i].localScale = Vector3.zero;
         }
 
-        // Trigger each button one by one
         for (int i = 0; i < menuButtons.Length; i++)
         {
             StartCoroutine(AnimateButtonIn(menuButtons[i], targetPositions[i]));
@@ -82,16 +72,16 @@ public class UIAnimation : MonoBehaviour
         {
             btn.localScale = Vector3.Lerp(btn.localScale, Vector3.one, Time.deltaTime * slideSpeed);
             btn.anchoredPosition = Vector2.Lerp(btn.anchoredPosition, targetPos, Time.deltaTime * slideSpeed);
-            yield return null; // Wait for next frame
+            yield return null;
         }
         btn.localScale = Vector3.one;
         btn.anchoredPosition = targetPos;
     }
 
-    private IEnumerator SwipeCloseRoutine(System.Action onComplete)
+    private IEnumerator SwipeCloseRoutine(Vector2 direction, System.Action onComplete)
     {
-        // Move the panel physically left
-        Vector2 targetPos = originalPanelPos + new Vector2(-closeSwipeDistance, 0); 
+        // Multiply the exact swipe direction by the close distance
+        Vector2 targetPos = originalPanelPos + (direction * closeSwipeDistance); 
         
         while (canvasGroup.alpha > 0.05f)
         {
@@ -101,8 +91,6 @@ public class UIAnimation : MonoBehaviour
         }
         
         canvasGroup.alpha = 0f;
-        
-        // This tells the sensor script that the animation is done and it is safe to disable the Canvas
         onComplete?.Invoke(); 
     }
 }
