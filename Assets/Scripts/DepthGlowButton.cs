@@ -3,40 +3,54 @@ using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-public class DepthGlowButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
+[RequireComponent(typeof(Image))]
+public class DepthGlowButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler, IPointerExitHandler
 {
     private Image buttonImage;
     private Color originalColor;
-    
+    private Vector3 originalScale;
+    private bool isPressed;
+
     [Header("Glow Settings")]
-    public Color glowColor = new Color(1.2f, 1.2f, 1.2f, 1f); // HDR White/Glow
-    
+    [Tooltip("HDR is off on Quest, so values above 1 are clamped. Use a visible tint instead of 1.2 white.")]
+    public Color glowColor = new Color(0.55f, 0.85f, 1f, 1f);
+
+    [Tooltip("Physical squish while pressed, so the press is visible even without HDR glow")]
+    public float pressedScale = 0.92f;
+
     [Header("Action Logic")]
     public UnityEvent onReleaseAction;
 
-    void Start()
+    void Awake()
     {
         buttonImage = GetComponent<Image>();
         originalColor = buttonImage.color;
+        originalScale = transform.localScale;
     }
 
-    // 1. Triggered when the finger pushes DEEP ENOUGH (crosses the Canvas Z-plane)
     public void OnPointerDown(PointerEventData eventData)
     {
+        isPressed = true;
         buttonImage.color = glowColor;
-        // Optional: Add a subtle scale down here for physical squish feedback
+        transform.localScale = originalScale * pressedScale;
     }
 
-    // 2. Triggered when the finger pulls back OUT of the Canvas plane
-    public void OnPointerUp(PointerEventData eventData)
-    {
-        buttonImage.color = originalColor;
-    }
+    public void OnPointerUp(PointerEventData eventData) { ResetVisual(); }
 
-    // 3. Triggered immediately after OnPointerUp, executing your button logic
+    // FIX: if the finger slides off while pressed, restore the button
+    public void OnPointerExit(PointerEventData eventData) { if (isPressed) ResetVisual(); }
+
+    void OnDisable() { if (buttonImage != null) ResetVisual(); }
+
     public void OnPointerClick(PointerEventData eventData)
     {
-        Debug.Log("Button was successfully pushed and released!");
         onReleaseAction?.Invoke();
+    }
+
+    private void ResetVisual()
+    {
+        isPressed = false;
+        buttonImage.color = originalColor;
+        transform.localScale = originalScale;
     }
 }

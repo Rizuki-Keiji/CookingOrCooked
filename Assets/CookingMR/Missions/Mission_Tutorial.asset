@@ -1,0 +1,224 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd694de5dfe77994da45532c0b7722f3, type: 3}
+  m_Name: Mission_Tutorial
+  m_EditorClassIdentifier: Assembly-CSharp::CookingMR.MissionDefinition
+  menuIndex: -1
+  menuLabel: 
+  locked: 0
+  missionName: 'Tutorial: Simple Omelette'
+  description: Learn spawning, combining and cooking.
+  timeLimitSeconds: 600
+  difficulty:
+    timeLimitSeconds: 600
+    showHints: 1
+    decoyCount: -1
+    gestureAmountScale: 1
+    mistakeTimePenalty: 10
+    maxMistakes: 0
+    forgiving: 0
+  spawnableItemIds:
+  - egg
+  - bowl
+  - whisk
+  - pan
+  - stove
+  - plate
+  recipeBooks: []
+  recipes:
+  - itemA: egg
+    itemB: bowl
+    action: Crack
+    resultItem: cracked_egg
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Boil
+    - Chop
+    gesture: 2
+    gestureAmount: 2
+    toolItem: egg
+    gestureHint: Tap the egg down on the bowl rim 2 times
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: cracked_egg
+    itemB: whisk
+    action: Whisk
+    resultItem: beaten_egg
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Fry
+    - Slice
+    gesture: 1
+    gestureAmount: 3
+    toolItem: whisk
+    gestureHint: Stir the whisk in circles inside the bowl (3 turns)
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: beaten_egg
+    itemB: salt
+    action: Season
+    resultItem: seasoned_egg
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Boil
+    gesture: 2
+    gestureAmount: 3
+    toolItem: salt
+    gestureHint: Shake the salt over the bowl 3 times
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: beaten_egg
+    itemB: pan
+    action: Pour
+    resultItem: egg_in_pan
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Chop
+    gesture: 4
+    gestureAmount: 1.5
+    toolItem: beaten_egg
+    gestureHint: Tilt the bowl over the pan to pour
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: seasoned_egg
+    itemB: pan
+    action: Pour
+    resultItem: egg_in_pan
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Chop
+    gesture: 4
+    gestureAmount: 1.5
+    toolItem: seasoned_egg
+    gestureHint: Tilt the bowl over the pan to pour
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: egg_in_pan
+    itemB: stove
+    action: Fry
+    resultItem: omelette_pan
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Boil
+    - Freeze
+    gesture: 3
+    gestureAmount: 5
+    toolItem: egg_in_pan
+    gestureHint: Keep the pan on the burner until the ring fills
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: omelette_pan
+    itemB: plate
+    action: Serve
+    resultItem: omelette
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Pour back
+    gesture: 4
+    gestureAmount: 1
+    toolItem: omelette_pan
+    gestureHint: Tilt the pan over the plate to slide it out
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  objectives:
+  - instruction: Turn your LEFT palm up to open the Spawn Menu, then touch 'Egg'.
+    hint: 
+    type: 0
+    target: egg
+    count: 1
+  - instruction: Spawn a Bowl.
+    hint: 
+    type: 0
+    target: bowl
+    count: 1
+  - instruction: Grab the Egg, touch it to the Bowl, choose 'Crack', then tap it
+      down on the rim twice.
+    hint: 
+    type: 1
+    target: cracked_egg
+    count: 1
+  - instruction: Spawn a Whisk, touch it to the bowl, choose 'Whisk' and stir in
+      circles.
+    hint: 
+    type: 1
+    target: beaten_egg
+    count: 1
+  - instruction: Spawn a Frying Pan, touch the bowl to it, choose 'Pour' and tilt
+      the bowl over the pan.
+    hint: 
+    type: 1
+    target: egg_in_pan
+    count: 1
+  - instruction: Put the pan on the Stove Burner, choose 'Fry' and keep it there
+      until the ring fills.
+    hint: 
+    type: 1
+    target: omelette_pan
+    count: 1
+  - instruction: Spawn a Plate, touch the pan to it, choose 'Serve' and tilt the
+      pan over the plate.
+    hint: 
+    type: 1
+    target: omelette
+    count: 1
+  failItemIds: []
+  ruinedFoodFailsMission: 0
+  resultDelaySeconds: 2.5

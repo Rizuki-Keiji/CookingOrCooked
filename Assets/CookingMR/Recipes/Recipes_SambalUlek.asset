@@ -1,0 +1,388 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: Recipes_SambalUlek
+  m_EditorClassIdentifier: Assembly-CSharp:CookingMR:RecipeBook
+  recipes:
+  - itemA: shallot
+    itemB: knife
+    action: Peel
+    resultItem: peeled_shallot
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Slice
+    - Grind
+    gesture: 8
+    gestureAmount: 3
+    toolItem: knife
+    gestureHint: Scrape the knife along the shallot 3 times to peel off the skin
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: garlic
+    itemB: knife
+    action: Smash (geprek)
+    resultItem: smashed_garlic
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Slice
+    - Peel
+    gesture: 2
+    gestureAmount: 1
+    toolItem: knife
+    gestureHint: Slam the flat of the knife down on the garlic once
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: smashed_garlic
+    itemB: knife
+    action: Peel
+    resultItem: peeled_garlic
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Slice
+    gesture: 8
+    gestureAmount: 2
+    toolItem: knife
+    gestureHint: Scrape the loose skin off with the knife (2 strokes)
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: chili
+    itemB: knife
+    action: Cut roughly
+    resultItem: chili_rough
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Peel
+    - Grind
+    gesture: 6
+    gestureAmount: 3
+    toolItem: knife
+    gestureHint: 
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.025
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: tomato
+    itemB: knife
+    action: Cut
+    resultItem: tomato_cut
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Peel
+    - Grind
+    gesture: 6
+    gestureAmount: 3
+    toolItem: knife
+    gestureHint: 
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.015
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: terasi
+    itemB: stove
+    action: Toast (bakar)
+    resultItem: terasi_bakar
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Boil
+    - Slice
+    gesture: 3
+    gestureAmount: 3
+    toolItem: terasi
+    gestureHint: Hold the terasi over the lit burner until the ring fills
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 0
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: peeled_shallot
+    itemB: cobek
+    action: Add to cobek
+    resultItem: cobek_s1
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Fry
+    - Pour
+    gesture: 0
+    gestureAmount: 2
+    toolItem: 
+    gestureHint: 
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: peeled_garlic
+    itemB: cobek_s1
+    action: Add to cobek
+    resultItem: cobek_s2
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Fry
+    - Pour
+    gesture: 0
+    gestureAmount: 2
+    toolItem: 
+    gestureHint: 
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: rawit
+    itemB: cobek_s2
+    action: Add to cobek
+    resultItem: cobek_s3
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Fry
+    - Slice
+    gesture: 0
+    gestureAmount: 2
+    toolItem: 
+    gestureHint: 
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: chili_rough
+    itemB: cobek_s3
+    action: Add to cobek
+    resultItem: cobek_s4
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Fry
+    gesture: 0
+    gestureAmount: 2
+    toolItem: 
+    gestureHint: 
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: salt
+    itemB: cobek_s4
+    action: Season
+    resultItem: cobek_s5
+    consumeA: 0
+    consumeB: 1
+    decoyActions:
+    - Boil
+    gesture: 2
+    gestureAmount: 3
+    toolItem: salt
+    gestureHint: Shake the salt over the cobek 3 times
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: cobek_s5
+    itemB: ulekan
+    action: Grind (ulek)
+    resultItem: sambal_kasar
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Whisk
+    - Slice
+    - Stir
+    gesture: 7
+    gestureAmount: 2
+    toolItem: ulekan
+    gestureHint: Press the ulekan into the cobek and rub it around until it is a
+      coarse paste
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: sludge
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: tomato_cut
+    itemB: sambal_kasar
+    action: Add to cobek
+    resultItem: cobek_s6
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Fry
+    gesture: 0
+    gestureAmount: 2
+    toolItem: 
+    gestureHint: 
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: terasi_bakar
+    itemB: cobek_s6
+    action: Add to cobek
+    resultItem: cobek_s7
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Fry
+    gesture: 0
+    gestureAmount: 2
+    toolItem: 
+    gestureHint: 
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: 
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: cobek_s7
+    itemB: ulekan
+    action: Grind (ulek)
+    resultItem: sambal_ulek
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Whisk
+    - Stir
+    gesture: 7
+    gestureAmount: 2.5
+    toolItem: ulekan
+    gestureHint: Ulek again, pressing down, until the tomato is crushed and the sambal
+      is smooth
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: sludge
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6

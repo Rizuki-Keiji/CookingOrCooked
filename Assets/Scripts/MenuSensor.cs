@@ -6,31 +6,34 @@ using System.Collections.Generic;
 public class MenuSensor : MonoBehaviour
 {
     [Header("References")]
-    public GameObject menuCanvas; 
+    public GameObject menuCanvas;
     public Transform playerCamera;
     public Transform xrOrigin;
     public BodyLockedUI bodyLockedUI;
-    
+
     [Header("Debug")]
     public bool debugForceSalute = false;
     public bool debugToggleMenu = false;
     private bool lastDebugToggleState = false;
-    
+
     [Header("Swipe Settings")]
     [Tooltip("How fast to swipe down to open (negative number)")]
-    public float swipeDownThreshold = -1.5f; 
+    public float swipeDownThreshold = -1.5f;
     [Tooltip("How fast you must swipe in ANY direction to close (positive speed)")]
-    public float closeSpeedThreshold = 1.5f; 
+    public float closeSpeedThreshold = 1.5f;
 
     public float cooldownTime = 1.0f;
     public UIAnimation uiAnimator;
 
+    [Header("Gesture Thresholds (meters)")]
+    public float extendedFingerMinDistance = 0.075f;
+    public float curledFingerMaxDistance = 0.06f;
+
     private XRHandSubsystem handSubsystem;
-    
+    private static readonly List<XRHandSubsystem> s_Subsystems = new List<XRHandSubsystem>();
+
     private Vector3 previousWristPosLeft;
-    private Quaternion previousWristRotLeft;
     private Vector3 previousWristPosRight;
-    private Quaternion previousWristRotRight;
     private bool wasTrackedLastFrameLeft = false;
     private bool wasTrackedLastFrameRight = false;
 
@@ -39,7 +42,11 @@ public class MenuSensor : MonoBehaviour
 
     void OnDisable()
     {
+        // FIX: clear the reference so Update() subscribes again after re-enable.
         if (handSubsystem != null) handSubsystem.updatedHands -= OnUpdatedHands;
+        handSubsystem = null;
+        wasTrackedLastFrameLeft = false;
+        wasTrackedLastFrameRight = false;
     }
 
     void Start()
@@ -51,26 +58,34 @@ public class MenuSensor : MonoBehaviour
     {
         if (cooldownTimer > 0) cooldownTimer -= Time.deltaTime;
 
-        bool keyboardToggle = Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame;
+        var kb = DebugShortcuts.Keyboard; // null while keyboard shortcuts are switched off in the Debug Panel
+        bool keyboardToggle = kb != null && kb.bKey.wasPressedThisFrame;
 
         if ((debugToggleMenu != lastDebugToggleState || keyboardToggle) && cooldownTimer <= 0)
         {
-            if (isMenuOpen) CloseMenu(Vector2.left); // Default debug close left
+            if (isMenuOpen) CloseMenu(Vector2.left);
             else OpenMenu(playerCamera != null ? playerCamera.position + playerCamera.forward * 0.5f : Vector3.zero);
-            
-            lastDebugToggleState = debugToggleMenu;
+
             if (keyboardToggle) debugToggleMenu = isMenuOpen;
+            lastDebugToggleState = debugToggleMenu;
             cooldownTimer = cooldownTime;
         }
 
-        if (handSubsystem == null)
+        // FIX: only pick a RUNNING subsystem, and re-acquire if it stopped.
+        if (handSubsystem == null || !handSubsystem.running)
         {
-            var subsystems = new List<XRHandSubsystem>();
-            SubsystemManager.GetSubsystems(subsystems);
-            if (subsystems.Count > 0) 
+            if (handSubsystem != null) handSubsystem.updatedHands -= OnUpdatedHands;
+            handSubsystem = null;
+
+            SubsystemManager.GetSubsystems(s_Subsystems);
+            foreach (var s in s_Subsystems)
             {
-                handSubsystem = subsystems[0];
-                handSubsystem.updatedHands += OnUpdatedHands; 
+                if (s.running)
+                {
+                    handSubsystem = s;
+                    handSubsystem.updatedHands += OnUpdatedHands;
+                    break;
+                }
             }
         }
     }
@@ -78,12 +93,13 @@ public class MenuSensor : MonoBehaviour
     private void OnUpdatedHands(XRHandSubsystem subsystem, XRHandSubsystem.UpdateSuccessFlags updateSuccessFlags, XRHandSubsystem.UpdateType updateType)
     {
         if (updateType != XRHandSubsystem.UpdateType.Dynamic) return;
+        if (xrOrigin == null || playerCamera == null) return; // FIX: avoid null errors
 
-        ProcessHandSwipe(subsystem.leftHand, ref previousWristPosLeft, ref previousWristRotLeft, ref wasTrackedLastFrameLeft);
-        ProcessHandSwipe(subsystem.rightHand, ref previousWristPosRight, ref previousWristRotRight, ref wasTrackedLastFrameRight);
+        ProcessHandSwipe(subsystem.leftHand, ref previousWristPosLeft, ref wasTrackedLastFrameLeft);
+        ProcessHandSwipe(subsystem.rightHand, ref previousWristPosRight, ref wasTrackedLastFrameRight);
     }
 
-    private void ProcessHandSwipe(XRHand hand, ref Vector3 previousWristPos, ref Quaternion previousWristRot, ref bool wasTrackedLastFrame)
+    private void ProcessHandSwipe(XRHand hand, ref Vector3 previousWristPos, ref bool wasTrackedLastFrame)
     {
         if (!hand.isTracked)
         {
@@ -91,52 +107,61 @@ public class MenuSensor : MonoBehaviour
             return;
         }
 
-        bool isLeftHand = hand.handedness == UnityEngine.XR.Hands.Handedness.Left;
+        bool isLeftHand = hand.handedness == Handedness.Left;
         bool keyboardSalute = false;
-        if (Keyboard.current != null)
-        {
-            keyboardSalute = isLeftHand ? Keyboard.current.zKey.isPressed : Keyboard.current.xKey.isPressed;
-        }
+        var kb = DebugShortcuts.Keyboard;
+        if (kb != null)
+            keyboardSalute = isLeftHand ? kb.zKey.isPressed : kb.xKey.isPressed;
 
         bool isHoldingSalute = debugForceSalute || IsTwoFingerSalute(hand) || keyboardSalute;
 
-        var wristJoint = hand.GetJoint(XRHandJointID.Wrist); 
-        var palmJoint = hand.GetJoint(XRHandJointID.Palm); 
+        var wristJoint = hand.GetJoint(XRHandJointID.Wrist);
+        var palmJoint = hand.GetJoint(XRHandJointID.Palm);
 
         if (wristJoint.TryGetPose(out Pose wristPose) && palmJoint.TryGetPose(out Pose palmPose))
         {
             Vector3 worldWristPos = xrOrigin.TransformPoint(wristPose.position);
-            Quaternion worldWristRot = xrOrigin.rotation * wristPose.rotation;
-            Vector3 spawnWorldPos = xrOrigin.TransformPoint(palmPose.position); 
+            Vector3 spawnWorldPos = xrOrigin.TransformPoint(palmPose.position);
 
-            if (wasTrackedLastFrame && cooldownTimer <= 0)
+            // FIX: the fingertip is what pokes the menu, so test IT (not the palm) against the menu.
+            Vector3 tipWorldPos = spawnWorldPos;
+            if (hand.GetJoint(XRHandJointID.IndexTip).TryGetPose(out Pose tipPose))
+                tipWorldPos = xrOrigin.TransformPoint(tipPose.position);
+            bool handNearMenu = IsNearMenu(tipWorldPos) || IsNearMenu(spawnWorldPos);
+            if (isMenuOpen && handNearMenu) MenuInteraction.HandNear(); // keeps the menu from moving while you reach for it
+
+            float dt = Time.deltaTime;
+            if (wasTrackedLastFrame && cooldownTimer <= 0 && dt > 0f)
             {
-                Vector3 velocityWorld = (worldWristPos - previousWristPos) / Time.deltaTime;
-                Vector3 velocityLocal = playerCamera.InverseTransformDirection(velocityWorld);
-                
-                // Get a flat 2D representation of the swipe velocity (X and Y only)
+                Vector3 velocityWorld = (worldWristPos - previousWristPos) / dt;
+
+                // FIX: measure the swipe relative to the direction the player FACES (yaw only).
+                // Using the full head rotation meant looking down at the counter changed what "down" means.
+                Vector3 flatForward = Vector3.ProjectOnPlane(playerCamera.forward, Vector3.up);
+                if (flatForward.sqrMagnitude < 0.0001f) flatForward = Vector3.ProjectOnPlane(playerCamera.up, Vector3.up);
+                Quaternion yawRotation = Quaternion.LookRotation(flatForward.normalized, Vector3.up);
+                Vector3 velocityLocal = Quaternion.Inverse(yawRotation) * velocityWorld;
+
                 Vector2 swipe2D = new Vector2(velocityLocal.x, velocityLocal.y);
 
                 if (!isMenuOpen && isHoldingSalute && velocityLocal.y < swipeDownThreshold)
                 {
                     OpenMenu(spawnWorldPos);
-                    debugToggleMenu = true; 
+                    debugToggleMenu = true;
                     lastDebugToggleState = true;
                     cooldownTimer = cooldownTime;
                 }
-                // Check if speed exceeds threshold in ANY direction while saluting
-                else if (isMenuOpen && isHoldingSalute && swipe2D.magnitude > closeSpeedThreshold)
+                else if (isMenuOpen && isHoldingSalute && swipe2D.magnitude > closeSpeedThreshold
+                         && !MenuInteraction.IsBusy(1f) && !handNearMenu) // FIX: pressing a button fast no longer closes the menu
                 {
-                    // Pass the normalized direction to the close function
                     CloseMenu(swipe2D.normalized);
-                    debugToggleMenu = false; 
+                    debugToggleMenu = false;
                     lastDebugToggleState = false;
                     cooldownTimer = cooldownTime;
                 }
             }
 
             previousWristPos = worldWristPos;
-            previousWristRot = worldWristRot;
             wasTrackedLastFrame = true;
         }
         else
@@ -150,48 +175,82 @@ public class MenuSensor : MonoBehaviour
         if (!hand.isTracked) return false;
         if (!hand.GetJoint(XRHandJointID.Palm).TryGetPose(out Pose palmPose)) return false;
 
-        float indexDist = GetDistanceToPalm(hand, XRHandJointID.IndexTip, palmPose.position);
-        float middleDist = GetDistanceToPalm(hand, XRHandJointID.MiddleTip, palmPose.position);
-        float ringDist = GetDistanceToPalm(hand, XRHandJointID.RingTip, palmPose.position);
-        float pinkyDist = GetDistanceToPalm(hand, XRHandJointID.LittleTip, palmPose.position);
+        // FIX: if ANY joint is missing, the gesture is not recognized
+        // (previously a missing joint returned 0 and counted as a curled finger).
+        if (!TryGetDistanceToPalm(hand, XRHandJointID.IndexTip, palmPose.position, out float indexDist)) return false;
+        if (!TryGetDistanceToPalm(hand, XRHandJointID.MiddleTip, palmPose.position, out float middleDist)) return false;
+        if (!TryGetDistanceToPalm(hand, XRHandJointID.RingTip, palmPose.position, out float ringDist)) return false;
+        if (!TryGetDistanceToPalm(hand, XRHandJointID.LittleTip, palmPose.position, out float pinkyDist)) return false;
 
-        return indexDist > 0.075f && middleDist > 0.075f && ringDist < 0.06f && pinkyDist < 0.06f;
+        return indexDist > extendedFingerMinDistance && middleDist > extendedFingerMinDistance
+            && ringDist < curledFingerMaxDistance && pinkyDist < curledFingerMaxDistance;
     }
 
-    private float GetDistanceToPalm(XRHand hand, XRHandJointID jointID, Vector3 palmPosition)
+    private bool TryGetDistanceToPalm(XRHand hand, XRHandJointID jointID, Vector3 palmPosition, out float distance)
     {
         if (hand.GetJoint(jointID).TryGetPose(out Pose jointPose))
         {
-            return Vector3.Distance(jointPose.position, palmPosition);
+            distance = Vector3.Distance(jointPose.position, palmPosition);
+            return true;
         }
-        return 0f;
+        distance = float.MaxValue;
+        return false;
+    }
+
+    [Tooltip("A hand closer than this to the menu (meters) can't swipe it closed, so fast pokes don't close it")]
+    public float noCloseNearMenuDistance = 0.25f;
+
+    private bool IsNearMenu(Vector3 handWorldPos)
+    {
+        if (menuCanvas == null || !menuCanvas.activeInHierarchy) return false;
+        return Vector3.Distance(handWorldPos, menuCanvas.transform.position) < noCloseNearMenuDistance + 0.4f
+            && Mathf.Abs(Vector3.Dot(handWorldPos - menuCanvas.transform.position, menuCanvas.transform.forward)) < noCloseNearMenuDistance;
+    }
+
+    // DEBUG: open/close the menu 0.5 m in front of the camera (used by the Debug Panel)
+    public void DebugToggleMenu()
+    {
+        if (isMenuOpen) CloseMenu(Vector2.left);
+        else OpenMenu(playerCamera != null ? playerCamera.position + playerCamera.forward * 0.5f : Vector3.zero);
+        debugToggleMenu = isMenuOpen;
+        lastDebugToggleState = debugToggleMenu;
+        cooldownTimer = 0f;
+    }
+
+    // Called by CookingMR.MissionManager when a mission starts
+    public bool IsMenuOpen => isMenuOpen;
+
+    public void CloseMenuFromCode()
+    {
+        if (!isMenuOpen) return;
+        CloseMenu(Vector2.down);
+        debugToggleMenu = false;
+        lastDebugToggleState = false;
+        cooldownTimer = cooldownTime;
     }
 
     private void OpenMenu(Vector3 spawnLocation)
     {
         isMenuOpen = true;
-        if (menuCanvas != null) 
+        if (menuCanvas != null)
         {
-            // Instantly snap it to your palm so it appears exactly at the trigger location
             menuCanvas.transform.position = spawnLocation;
-
             menuCanvas.SetActive(true);
-            
+
             if (bodyLockedUI != null) bodyLockedUI.SetSpawnPosition(spawnLocation);
             if (uiAnimator != null) uiAnimator.PlayOpenAnimation();
         }
     }
 
-    // Now accepts the swipe direction!
     private void CloseMenu(Vector2 swipeDirection)
     {
         isMenuOpen = false;
-        
-        if (uiAnimator != null)
+
+        if (uiAnimator != null && uiAnimator.isActiveAndEnabled)
         {
-            uiAnimator.PlayCloseAnimation(swipeDirection, () => 
+            uiAnimator.PlayCloseAnimation(swipeDirection, () =>
             {
-                if (menuCanvas != null) menuCanvas.SetActive(false);
+                if (menuCanvas != null && !isMenuOpen) menuCanvas.SetActive(false);
             });
         }
         else

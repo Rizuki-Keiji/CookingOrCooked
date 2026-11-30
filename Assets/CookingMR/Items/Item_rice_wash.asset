@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8826051d2e1a450489f62d9b0243082b, type: 3}
+  m_Name: Item_rice_wash
+  m_EditorClassIdentifier: Assembly-CSharp::CookingMR.ItemDefinition
+  id: rice_wash
+  displayName: Beras + Air
+  prefab: {fileID: 0}
+  model: {fileID: 0}
+  shape: 11
+  color: {r: 0.6039216, g: 0.627451, b: 0.65882355, a: 1}
+  secondaryColor: {r: 0.16470589, g: 0.16470589, b: 0.16470589, a: 1}
+  smoothness: 0.7
+  metallic: 0.8
+  size: {x: 0.2, y: 0.12, z: 0.2}
+  massKg: 0
+  inertiaScale: 0
+  lowCenterOfMass: 1
+  food: 4
+  foodColor: {r: 0.9647059, g: 0.9529412, b: 0.91764706, a: 1}
+  foodSecondaryColor: {r: 0.9647059, g: 0.9529412, b: 0.91764706, a: 1}
+  fluid:
+    preset: 3
+    color: {r: 0.4, g: 0.6, b: 1, a: 1}
+    yolkColor: {r: 1, g: 0.65, b: 0.1, a: 1}
+    droplets: 34
+    dropletRadius: 0.0075
+    viscosity: 0.5
+    cohesion: 0.5
+    yolk: 0
+    emptyContainerId: pot_rice
+    spillFraction: 0.6

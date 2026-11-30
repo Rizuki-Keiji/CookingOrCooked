@@ -12,7 +12,7 @@ public class PhysicalMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerE
     public TextMeshProUGUI labelText;
 
     [Header("Sub Menu Elements")]
-    public RectTransform subMenuPanel; 
+    public RectTransform subMenuPanel;
     public float subMenuGap = 20f;
 
     [Header("Animation Settings")]
@@ -23,46 +23,66 @@ public class PhysicalMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     [Header("Glow Settings")]
     public Color normalColor = new Color(1f, 1f, 1f, 0.60f);
-    public Color glowColor = new Color(1.2f, 1.2f, 1.2f, 1f);
+    [Tooltip("HDR is off on Quest, so values above 1 are clamped. Use a visible tint/alpha change.")]
+    public Color glowColor = new Color(0.55f, 0.85f, 1f, 1f);
+    [Tooltip("Physical squish while pressed")]
+    public float pressedScale = 0.94f;
 
     [Header("Button Event")]
     public UnityEvent onClick;
 
-    [HideInInspector] 
-    public bool isToggled = false; 
+    [HideInInspector]
+    public bool isToggled = false;
 
     private Coroutine hoverCoroutine;
     private float calculatedExpandedWidth;
     private bool isInitialized = false;
     private Image bgImage;
-    
-    // Submenu Animation Variables
+    private Vector3 bgOriginalScale = Vector3.one;
+
     private Vector2 expandedSubMenuSize;
+    // FIX: poke + ray (and both hands) are separate pointers. Count them so one pointer leaving
+    // does not collapse the button while another is still on it (flicker).
+    private readonly System.Collections.Generic.HashSet<int> hoveringPointers = new System.Collections.Generic.HashSet<int>();
+    private float lastClickTime = -10f;
+    [Tooltip("Ignore a second click within this time (stops open-then-instantly-close double presses)")]
+    public float clickCooldown = 0.35f;
     private CanvasGroup subMenuCanvasGroup;
 
     void Start()
     {
-        bgImage = buttonBackground.GetComponent<Image>();
-        if (bgImage != null) bgImage.color = normalColor;
-
-        if (labelText != null) 
+        // FIX: fail safely when a slot is left empty in the Inspector
+        if (buttonBackground == null)
         {
-            labelText.ForceMeshUpdate(); 
-            calculatedExpandedWidth = collapsedWidth + labelText.preferredWidth + padding + stretchOffset;
+            Debug.LogWarning($"{name}: PhysicalMenuButton has no Button Background assigned. Disabling.", this);
+            enabled = false;
+            return;
         }
 
-        // Setup Submenu for smooth expanding
+        bgImage = buttonBackground.GetComponent<Image>();
+        // FIX (menu shrinking): this used to read buttonBackground.localScale here. Start() runs the first
+        // time the menu opens, exactly when UIAnimation has just set every button's scale to 0 for the
+        // pop-in animation. So the "original" scale was saved as 0 (or a tiny mid-animation value) and every
+        // poke / hover-exit shrank the button to that size. The rest scale of a menu button is always 1.
+        bgOriginalScale = Vector3.one;
+        if (bgImage != null) bgImage.color = normalColor;
+
+        calculatedExpandedWidth = collapsedWidth + padding + stretchOffset;
+        if (labelText != null)
+        {
+            labelText.ForceMeshUpdate();
+            calculatedExpandedWidth += labelText.preferredWidth;
+        }
+
         if (subMenuPanel != null)
         {
-            expandedSubMenuSize = subMenuPanel.sizeDelta; // Memorize target size
-            
-            // Add a CanvasGroup automatically if missing (for smooth fading)
+            expandedSubMenuSize = subMenuPanel.sizeDelta;
             subMenuCanvasGroup = subMenuPanel.GetComponent<CanvasGroup>();
-            if (subMenuCanvasGroup == null) 
+            if (subMenuCanvasGroup == null)
                 subMenuCanvasGroup = subMenuPanel.gameObject.AddComponent<CanvasGroup>();
 
             subMenuCanvasGroup.alpha = 0f;
-            subMenuPanel.sizeDelta = Vector2.zero; // Start collapsed
+            subMenuPanel.sizeDelta = Vector2.zero;
             subMenuPanel.gameObject.SetActive(false);
         }
 
@@ -72,24 +92,27 @@ public class PhysicalMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerE
 
     void OnDisable()
     {
-        if (isInitialized)
+        if (!isInitialized) return;
+        if (hoverCoroutine != null) StopCoroutine(hoverCoroutine);
+        hoverCoroutine = null;
+        for (int i = 0; i < hoveringPointers.Count; i++) MenuInteraction.HoverExit();
+        hoveringPointers.Clear();
+        ResetState();
+        isToggled = false;
+        if (bgImage != null) bgImage.color = normalColor;
+        if (buttonBackground != null) buttonBackground.localScale = bgOriginalScale;
+        if (subMenuPanel != null)
         {
-            if (hoverCoroutine != null) StopCoroutine(hoverCoroutine);
-            ResetState();
-            isToggled = false;
-            if (subMenuPanel != null)
-            {
-                subMenuPanel.sizeDelta = Vector2.zero;
-                if (subMenuCanvasGroup != null) subMenuCanvasGroup.alpha = 0f;
-                subMenuPanel.gameObject.SetActive(false);
-            }
+            subMenuPanel.sizeDelta = Vector2.zero;
+            if (subMenuCanvasGroup != null) subMenuCanvasGroup.alpha = 0f;
+            subMenuPanel.gameObject.SetActive(false);
         }
     }
 
     private void ResetState()
     {
         if (buttonBackground != null) buttonBackground.sizeDelta = new Vector2(collapsedWidth, buttonBackground.sizeDelta.y);
-        if (labelText != null) 
+        if (labelText != null)
         {
             Color c = labelText.color;
             c.a = 0f;
@@ -97,42 +120,55 @@ public class PhysicalMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerE
         }
     }
 
-    // --- HOVER ANIMATION ---
+    // --- HOVER ---
     public void OnPointerEnter(PointerEventData eventData)
     {
-        if (isToggled) return; 
-        if (hoverCoroutine != null) StopCoroutine(hoverCoroutine);
-        hoverCoroutine = StartCoroutine(AnimateButton(calculatedExpandedWidth, 1f, false));
+        bool first = hoveringPointers.Count == 0;
+        if (hoveringPointers.Add(eventData.pointerId)) MenuInteraction.HoverEnter();
+        if (!isInitialized || isToggled || !first) return;
+        StartAnim(calculatedExpandedWidth, 1f, false);
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        if (isToggled) return; 
-        if (hoverCoroutine != null) StopCoroutine(hoverCoroutine);
-        hoverCoroutine = StartCoroutine(AnimateButton(collapsedWidth, 0f, false));
+        if (hoveringPointers.Remove(eventData.pointerId)) MenuInteraction.HoverExit();
+        if (!isInitialized) return;
+        if (hoveringPointers.Count > 0) return; // another pointer is still on this button
+        // FIX: restore press visuals if the finger slides off while pressed
+        if (bgImage != null) bgImage.color = normalColor;
+        if (buttonBackground != null) buttonBackground.localScale = bgOriginalScale;
+        if (isToggled) return;
+        StartAnim(collapsedWidth, 0f, false);
     }
 
-    // --- DEPTH POKE GLOW ---
+    // --- PRESS FEEDBACK ---
     public void OnPointerDown(PointerEventData eventData)
     {
+        MenuInteraction.Touch();
         if (bgImage != null) bgImage.color = glowColor;
+        if (buttonBackground != null) buttonBackground.localScale = bgOriginalScale * pressedScale;
     }
 
     public void OnPointerUp(PointerEventData eventData)
     {
         if (bgImage != null) bgImage.color = normalColor;
+        if (buttonBackground != null) buttonBackground.localScale = bgOriginalScale;
     }
 
-    // --- CLICK ROUTER ---
+    // --- CLICK ---
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (!isInitialized) return;
+        MenuInteraction.Touch();
+        if (Time.unscaledTime - lastClickTime < clickCooldown) return;
+        lastClickTime = Time.unscaledTime;
         if (!isToggled) OpenMenu();
         else CloseMenu();
     }
 
-    // --- ACCORDION LOGIC ---
     public void OpenMenu()
     {
+        if (!isInitialized) return;
         isToggled = true;
 
         if (transform.parent != null)
@@ -146,79 +182,81 @@ public class PhysicalMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerE
 
         if (subMenuPanel != null)
         {
-            // Position it before expanding
             float newXPosition = buttonBackground.anchoredPosition.x + calculatedExpandedWidth + subMenuGap;
             subMenuPanel.anchoredPosition = new Vector2(newXPosition, buttonBackground.anchoredPosition.y);
         }
 
-        if (hoverCoroutine != null) StopCoroutine(hoverCoroutine);
-        hoverCoroutine = StartCoroutine(AnimateButton(calculatedExpandedWidth, 1f, true));
-
+        StartAnim(calculatedExpandedWidth, 1f, true);
         onClick?.Invoke();
     }
 
     public void CloseMenu()
     {
+        if (!isInitialized) return;
         isToggled = false;
-        if (hoverCoroutine != null) StopCoroutine(hoverCoroutine);
-        hoverCoroutine = StartCoroutine(AnimateButton(collapsedWidth, 0f, false));
+        StartAnim(collapsedWidth, 0f, false);
     }
 
-    // --- SMOOTH TWEEN (Updated for Submenus) ---
-    private IEnumerator AnimateButton(float targetWidth, float targetAlpha, bool openSubMenu) 
+    private void StartAnim(float width, float alpha, bool openSub)
+    {
+        if (!isActiveAndEnabled) return; // coroutines can't start on inactive objects
+        if (hoverCoroutine != null) StopCoroutine(hoverCoroutine);
+        hoverCoroutine = StartCoroutine(AnimateButton(width, alpha, openSub));
+    }
+
+    private IEnumerator AnimateButton(float targetWidth, float targetAlpha, bool openSubMenu)
     {
         float startWidth = buttonBackground.sizeDelta.x;
-        float startAlpha = labelText.color.a;
-        
-        Vector2 subStartSize = Vector2.zero;
-        float subStartAlpha = 0f;
-        Vector2 subTargetSize = Vector2.zero;
-        float subTargetAlpha = 0f;
+        float startAlpha = labelText != null ? labelText.color.a : 0f;
 
-        if (subMenuPanel != null)
+        Vector2 subStartSize = Vector2.zero, subTargetSize = Vector2.zero;
+        float subStartAlpha = 0f, subTargetAlpha = 0f;
+        bool hasSub = subMenuPanel != null && subMenuCanvasGroup != null;
+
+        if (hasSub)
         {
             subStartSize = subMenuPanel.sizeDelta;
             subStartAlpha = subMenuCanvasGroup.alpha;
-            
             subTargetSize = openSubMenu ? expandedSubMenuSize : Vector2.zero;
             subTargetAlpha = openSubMenu ? 1f : 0f;
-
             if (openSubMenu) subMenuPanel.gameObject.SetActive(true);
         }
 
         float time = 0f;
-
-        while (time < animSpeed) 
+        float duration = Mathf.Max(0.0001f, animSpeed);
+        while (time < duration)
         {
             time += Time.deltaTime;
-            float t = Mathf.SmoothStep(0f, 1f, time / animSpeed); 
-            
-            // Animate Main Button
-            buttonBackground.sizeDelta = new Vector2(Mathf.Lerp(startWidth, targetWidth, t), buttonBackground.sizeDelta.y);
-            Color c = labelText.color;
-            c.a = Mathf.Lerp(startAlpha, targetAlpha, t);
-            labelText.color = c;
+            float t = Mathf.SmoothStep(0f, 1f, time / duration);
 
-            // Animate Submenu
-            if (subMenuPanel != null)
+            buttonBackground.sizeDelta = new Vector2(Mathf.Lerp(startWidth, targetWidth, t), buttonBackground.sizeDelta.y);
+            if (labelText != null)
+            {
+                Color c = labelText.color;
+                c.a = Mathf.Lerp(startAlpha, targetAlpha, t);
+                labelText.color = c;
+            }
+            if (hasSub)
             {
                 subMenuPanel.sizeDelta = Vector2.Lerp(subStartSize, subTargetSize, t);
                 subMenuCanvasGroup.alpha = Mathf.Lerp(subStartAlpha, subTargetAlpha, t);
             }
-
             yield return null;
         }
-        
-        buttonBackground.sizeDelta = new Vector2(targetWidth, buttonBackground.sizeDelta.y);
-        Color finalC = labelText.color;
-        finalC.a = targetAlpha;
-        labelText.color = finalC;
 
-        if (subMenuPanel != null)
+        buttonBackground.sizeDelta = new Vector2(targetWidth, buttonBackground.sizeDelta.y);
+        if (labelText != null)
+        {
+            Color finalC = labelText.color;
+            finalC.a = targetAlpha;
+            labelText.color = finalC;
+        }
+        if (hasSub)
         {
             subMenuPanel.sizeDelta = subTargetSize;
             subMenuCanvasGroup.alpha = subTargetAlpha;
             if (!openSubMenu) subMenuPanel.gameObject.SetActive(false);
         }
+        hoverCoroutine = null;
     }
 }

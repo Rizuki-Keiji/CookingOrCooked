@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kitchen Chaos MR · Leaderboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14121a;--paper:#fff8ea;--hot:#ff5a36;--sun:#ffd23f;--mint:#3ddc97;--sky:#4cc9f0;--grape:#7b5cff;--fail:#ff4d6d;--card:#ffffff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);
+ background-image:radial-gradient(#14121a14 1.5px,transparent 1.6px);background-size:18px 18px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
+header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:22px}
+.logo{font-family:Bangers,cursive;font-size:56px;letter-spacing:2px;line-height:.9;color:var(--sun);
+ -webkit-text-stroke:3px var(--ink);text-shadow:5px 5px 0 var(--hot);transform:rotate(-2deg)}
+.logo small{display:block;font-size:24px;color:#fff;text-shadow:3px 3px 0 var(--grape)}
+.burst{margin-left:auto;background:var(--hot);color:#fff;font-family:Bangers;font-size:22px;letter-spacing:1px;padding:16px 22px;
+ clip-path:polygon(50% 0,61% 18%,82% 6%,79% 29%,100% 31%,85% 50%,100% 69%,79% 71%,82% 94%,61% 82%,50% 100%,39% 82%,18% 94%,21% 71%,0 69%,15% 50%,0 31%,21% 29%,18% 6%,39% 18%);animation:wob 3s ease-in-out infinite}
+@keyframes wob{50%{transform:rotate(6deg) scale(1.06)}}
+.panel{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:18px}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.tab{font:800 14px Inter;border:3px solid var(--ink);background:#fff;border-radius:999px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:.12s}
+.tab:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.tab.on{background:var(--sun)}
+.controls{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:12px;margin-bottom:18px}
+.controls label{font:800 11px Inter;text-transform:uppercase;letter-spacing:1px;display:block;margin-bottom:5px}
+select,input[type=search]{width:100%;font:600 15px Inter;padding:10px 12px;border:3px solid var(--ink);border-radius:12px;background:#fff;outline:none}
+select:focus,input:focus{box-shadow:0 0 0 4px var(--sky)}
+.seg{display:flex;border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{flex:1;font:800 13px Inter;padding:10px 6px;border:0;background:#fff;cursor:pointer;border-right:2px solid var(--ink)}
+.seg button:last-child{border-right:0}.seg button.on{background:var(--ink);color:#fff}
+.mhead{display:flex;align-items:end;gap:14px;flex-wrap:wrap;margin:6px 0 16px}
+.mhead h2{font-family:Bangers;font-size:40px;letter-spacing:1.5px;margin:0;color:#fff;-webkit-text-stroke:2px var(--ink);text-shadow:4px 4px 0 var(--grape)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font:800 12px Inter;padding:6px 11px;border:2px solid var(--ink);border-radius:999px;background:#fff}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:16px;align-items:end;margin-bottom:22px}
+.pod{position:relative;text-align:center;padding:16px 12px 14px;border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);background:#fff}
+.pod.p1{background:var(--sun);transform:translateY(-14px) rotate(-1deg)}.pod.p2{background:#e9f8ff}.pod.p3{background:#ffe9e2}
+.medal{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;border:3px solid var(--ink);
+ display:grid;place-items:center;font-family:Bangers;font-size:24px;background:#fff}
+.pod img,.ph{width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--ink);border-radius:12px;background:repeating-linear-gradient(45deg,#fff,#fff 8px,#f3eee2 8px,#f3eee2 16px);display:grid;place-items:center;font-size:42px}
+.pod .name{font:800 18px Inter;margin-top:10px}.pod .val{font-family:Bangers;font-size:34px;letter-spacing:1px}
+.bubble{display:inline-block;margin-top:6px;font:700 12px Inter;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:4px 10px;position:relative}
+table{width:100%;border-collapse:separate;border-spacing:0 8px}
+th{font:800 11px Inter;text-transform:uppercase;letter-spacing:1px;text-align:left;padding:4px 10px;cursor:pointer;white-space:nowrap}
+th.sorted{color:var(--hot)}
+td{background:#fff;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:10px;font-weight:600;vertical-align:middle}
+td:first-child{border-left:2px solid var(--ink);border-radius:12px 0 0 12px;font-family:Bangers;font-size:22px;width:48px;text-align:center}
+td:last-child{border-right:2px solid var(--ink);border-radius:0 12px 12px 0}
+tr.row{transition:.12s}tr.row:hover td{background:#fffbe6}
+.thumb{width:44px;height:44px;border-radius:10px;border:2px solid var(--ink);object-fit:cover;vertical-align:middle;margin-right:8px;background:#f3eee2}
+.badge{font:800 11px Inter;padding:4px 9px;border:2px solid var(--ink);border-radius:999px;text-transform:uppercase}
+.ok{background:var(--mint)}.no{background:var(--fail);color:#fff}
+.t-Good{background:var(--mint)}.t-Bland{background:#ffe9a6}.t-Too{background:#ffb3a6}
+.bar{height:10px;border:2px solid var(--ink);border-radius:99px;overflow:hidden;background:#eee;min-width:70px}
+.bar i{display:block;height:100%}
+.stars{color:var(--hot);letter-spacing:1px;font-size:16px}
+.drop{margin-top:22px;border:3px dashed var(--ink);border-radius:18px;padding:18px;text-align:center;background:#ffffffb0;font-weight:600}
+.drop.hover{background:var(--sun)}
+.drop code{background:var(--ink);color:var(--sun);padding:2px 6px;border-radius:6px}
+.btn{font:800 14px Inter;border:3px solid var(--ink);border-radius:12px;padding:9px 14px;background:var(--sky);box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.empty{text-align:center;padding:40px;font-family:Bangers;font-size:30px;letter-spacing:1px}
+@media(max-width:820px){.controls{grid-template-columns:1fr 1fr}.podium{grid-template-columns:1fr}.pod.p1{transform:none}.hide-m{display:none}.logo{font-size:42px}}
+</style></head><body><div class="wrap">
+<header><div class="logo">KITCHEN CHAOS<small>MR LEADERBOARD</small></div><div class="burst" id="count">0 RUNS!</div></header>
+<div class="panel">
+ <div class="tabs" id="tabs"></div>
+ <div class="controls">
+  <div><label>Best at…</label><select id="metric"></select></div>
+  <div><label>Result</label><div class="seg" id="status"><button data-v="all" class="on">All</button><button data-v="success">Win</button><button data-v="failed">Fail</button></div></div>
+  <div><label>Runs</label><div class="seg" id="mode"><button data-v="best" class="on">Best/chef</button><button data-v="all">Every run</button></div></div>
+  <div><label>Find chef</label><input type="search" id="q" placeholder="Chef name…"></div>
+ </div>
+ <div class="mhead"><h2 id="mtitle">Mission</h2><div class="chips" id="mstats"></div></div>
+ <div class="podium" id="podium"></div>
+ <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+ <div id="emptyMsg"></div>
+</div>
+<div class="drop" id="drop">Drop <code>cookingmr_leaderboard.json</code> here (found in the game's persistent data folder) or
+ <label class="btn" style="margin-left:8px">Load file<input type="file" id="file" accept=".json" hidden></label>
+ <button class="btn" id="demo" style="background:var(--sun);margin-left:6px">Show demo data</button>
+ <div style="font-size:12px;margin-top:8px;opacity:.7">Tip: host this page next to the JSON, or open <code>?src=https://your-server/leaderboard.json</code></div></div>
+</div>
+<script>
+const METRICS={
+ score:{label:"🏆 Highest score",get:e=>e.score,dir:-1,fmt:v=>v+" pts"},
+ time:{label:"⏱️ Fastest time",get:e=>e.timeTaken,dir:1,fmt:v=>fmtT(v),winOnly:true},
+ cleanliness:{label:"🧽 Cleanest kitchen",get:e=>e.cleanliness,dir:-1,fmt:v=>Math.round(v)+"%"},
+ plating:{label:"🍽️ Best plating",get:e=>e.platingScore,dir:-1,fmt:v=>v+"/100"},
+ taste:{label:"🧂 Best taste",get:e=>e.tasteScore,dir:-1,fmt:v=>v+"/100"},
+ hot:{label:"🔥 Served hottest",get:e=>e.servedTempC,dir:-1,fmt:v=>Math.round(v)+"°C"},
+ stars:{label:"⭐ Most stars",get:e=>e.stars,dir:-1,fmt:v=>"★".repeat(v)+"☆".repeat(3-v)},
+ mistakes:{label:"🎯 Fewest mistakes",get:e=>e.mistakes,dir:1,fmt:v=>v+""}
+};
+const st={entries:[],mission:null,metric:"score",status:"all",mode:"best",q:""};
+const $=id=>document.getElementById(id);
+function fmtT(s){s=Math.max(0,s||0);return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")}
+function esc(s){return String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+for(const[k,m]of Object.entries(METRICS)){const o=document.createElement("option");o.value=k;o.textContent=m.label;$("metric").appendChild(o)}
+function missions(){const map=new Map();st.entries.forEach(e=>{if(e.missionIndex===-2)return;map.set(e.missionIndex+"|"+e.missionName,{i:e.missionIndex,n:e.missionName})});return[...map.values()].sort((a,b)=>a.i-b.i)}
+function setData(list){st.entries=(list||[]).filter(e=>e&&e.missionName);const ms=missions();if(!ms.find(m=>key(m)===st.mission))st.mission=ms[0]?key(ms[0]):null;render()}
+const key=m=>m.i+"|"+m.n;
+function render(){
+ $("count").textContent=st.entries.length+" RUNS!";
+ const ms=missions();$("tabs").innerHTML=ms.map(m=>`<button class="tab ${key(m)===st.mission?"on":""}" data-k="${esc(key(m))}">${esc(m.n.replace(/^Mission \d+:\s*/,""))}</button>`).join("");
+ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{st.mission=b.dataset.k;render()});
+ const M=METRICS[st.metric];
+ let rows=st.entries.filter(e=>key({i:e.missionIndex,n:e.missionName})===st.mission);
+ const all=rows;
+ if(st.status!=="all")rows=rows.filter(e=>e.status===st.status);
+ if(M.winOnly)rows=rows.filter(e=>e.status==="success");
+ if(st.q)rows=rows.filter(e=>(e.player||"").toLowerCase().includes(st.q.toLowerCase()));
+ const cmp=(a,b)=>(M.get(a)-M.get(b))*M.dir||b.score-a.score||a.timeTaken-b.timeTaken;
+ rows.sort(cmp);
+ if(st.mode==="best"){const seen=new Set();rows=rows.filter(e=>!seen.has(e.player)&&seen.add(e.player))}
+ const mname=st.mission?st.mission.split("|").slice(1).join("|"):"No data yet";
+ $("mtitle").textContent=mname;
+ const wins=all.filter(e=>e.status==="success").length;
+ $("mstats").innerHTML=all.length?`<span class="chip">${all.length} runs</span><span class="chip" style="background:var(--mint)">${wins} wins</span><span class="chip" style="background:#ffc2cc">${all.length-wins} fails</span><span class="chip">${new Set(all.map(e=>e.player)).size} chefs</span>`:"";
+ const quips=["Chef's kiss!","Gordon would cry (happy)","Spatula supreme","Sous-chef energy","Not bad, potato","Kitchen goblin"];
+ $("podium").innerHTML=[1,0,2].map(i=>{const e=rows[i];if(!e)return"<div></div>";return`<div class="pod p${i+1}"><div class="medal">${i+1}</div>
+  ${e.photo?`<img src="${e.photo}" alt="dish photo">`:`<div class="ph">🍳</div>`}<div class="name">${esc(e.player)}</div>
+  <div class="val">${M.fmt(M.get(e))}</div><span class="bubble">${e.status==="success"?quips[i]:"💥 "+esc(e.reason||"Failed")}</span></div>`}).join("");
+ $("thead").innerHTML=`<tr><th>#</th><th>Chef</th><th>Result</th><th class="sorted">${esc(M.label.replace(/^\S+\s/,""))}</th><th class="hide-m">Score</th><th class="hide-m">Time</th><th class="hide-m">Clean</th><th class="hide-m">Plating · Taste</th></tr>`;
+ $("tbody").innerHTML=rows.map((e,i)=>{const c=Math.round(e.cleanliness||0),cc=c>=80?"var(--mint)":c>=50?"var(--sun)":"var(--fail)";const tl=(e.tasteLabel||"-");
+  return`<tr class="row"><td>${i+1}</td><td>${e.photo?`<img class="thumb" src="${e.photo}">`:`<span class="thumb" style="display:inline-grid;place-items:center">🍽️</span>`}${esc(e.player)}<div style="font-size:11px;opacity:.6">${new Date(e.date).toLocaleString()}</div></td>
+  <td><span class="badge ${e.status==="success"?"ok":"no"}">${e.status==="success"?"Success":"Failed"}</span><div class="stars">${"★".repeat(e.stars||0)}${"☆".repeat(3-(e.stars||0))}</div></td>
+  <td style="font-family:Bangers;font-size:22px;letter-spacing:1px">${M.fmt(M.get(e))}</td>
+  <td class="hide-m">${e.score} pts</td><td class="hide-m">${fmtT(e.timeTaken)}${e.timeLimit>0?" / "+fmtT(e.timeLimit):""}</td>
+  <td class="hide-m"><div class="bar"><i style="width:${c}%;background:${cc}"></i></div><small>${c}%${e.oilSpatters?` · ${e.oilSpatters} spatters`:""}</small></td>
+  <td class="hide-m">${e.dishName?`${e.platingScore}/100`:"-"} · ${tl!=="-"?`<span class="badge t-${tl.split(" ")[0]}">${esc(tl)}</span>`:"-"}</td></tr>`}).join("");
+ $("emptyMsg").innerHTML=rows.length?"":`<div class="empty">🫠 Nothing cooked here yet!</div>`;
+}
+$("metric").onchange=e=>{st.metric=e.target.value;render()};
+$("q").oninput=e=>{st.q=e.target.value;render()};
+for(const id of["status","mode"])$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{$(id).querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");st[id]=b.dataset.v;render()});
+function loadText(t){try{const j=JSON.parse(t);setData(Array.isArray(j)?j:j.entries)}catch(err){alert("That file isn't a Kitchen Chaos leaderboard JSON.")}}
+$("file").onchange=e=>{const f=e.target.files[0];if(f)f.text().then(loadText)};
+const d=$("drop");["dragover","dragenter"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.add("hover")}));
+["dragleave","drop"].forEach(ev=>d.addEventListener(ev,e=>{e.preventDefault();d.classList.remove("hover")}));
+d.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)f.text().then(loadText)});
+function demo(){const names=["Rina","Budi","ChefBot","Sari","Tomo","Kevin","Ayu","Dimas","Lia","Joko"],ms=[[0,"Tutorial: Fried Egg",300],[1,"Mission 1: Seasoned Omelette",180],[2,"Mission 2: Nasi Sambal",600],[3,"Mission 3: Sambal Ulek",420],[4,"Mission 4: Rice & Egg Rush",420]];
+ const out=[];let s=7;const r=()=>(s=(s*9301+49297)%233280)/233280;
+ for(let n=0;n<70;n++){const m=ms[Math.floor(r()*ms.length)],ok=r()>.3,t=["Good","Good","Bland","Too salty"][Math.floor(r()*4)];
+  out.push({player:names[Math.floor(r()*names.length)],missionIndex:m[0],missionName:m[1],status:ok?"success":"failed",reason:ok?"All steps complete":["Time's up","Food turned into Sludge","Gave up"][Math.floor(r()*3)],
+  stars:ok?1+Math.floor(r()*3):0,score:Math.floor(r()*260),mistakes:Math.floor(r()*5),timeTaken:40+r()*(m[2]-40),timeLimit:m[2],cleanliness:30+r()*70,oilSpatters:Math.floor(r()*4),
+  platingScore:Math.floor(35+r()*65),servedTempC:35+r()*45,tasteScore:t==="Good"?80+Math.floor(r()*20):30+Math.floor(r()*30),tasteLabel:m[0]===0?"-":t,dishName:"Dish",date:new Date(Date.now()-r()*9e8).toISOString()})}
+ setData(out)}
+$("demo").onclick=demo;
+(async()=>{const src=new URLSearchParams(location.search).get("src")||"cookingmr_leaderboard.json";
+ try{const r=await fetch(src,{cache:"no-store"});if(!r.ok)throw 0;loadText(await r.text())}catch{demo()}})();
+</script></body></html>

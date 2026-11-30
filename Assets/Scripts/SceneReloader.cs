@@ -6,7 +6,8 @@ public class SceneReloader : MonoBehaviour
 {
     void Update()
     {
-        if (Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame)
+        var kb = DebugShortcuts.Keyboard;
+        if (kb != null && kb.rKey.wasPressedThisFrame)
         {
             Scene currentScene = SceneManager.GetActiveScene();
             SceneManager.LoadScene(currentScene.name);

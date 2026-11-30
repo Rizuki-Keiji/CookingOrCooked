@@ -1,0 +1,74 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd694de5dfe77994da45532c0b7722f3, type: 3}
+  m_Name: Mission_0_Tutorial
+  m_EditorClassIdentifier: Assembly-CSharp::CookingMR.MissionDefinition
+  menuIndex: 0
+  menuLabel: 
+  locked: 0
+  missionName: 'Tutorial: Fried Egg'
+  description: 'Learn spawning, combining and cooking. Mess it up and the egg turns
+    into sludge or burns: bin it and try again. Mistakes cost time.'
+  timeLimitSeconds: 300
+  difficulty:
+    timeLimitSeconds: 300
+    showHints: 1
+    decoyCount: 1
+    gestureAmountScale: 1
+    mistakeTimePenalty: 5
+    maxMistakes: 0
+    forgiving: 0
+  spawnableItemIds:
+  - egg
+  - pan
+  - plate
+  - stove
+  recipeBooks:
+  - {fileID: 11400000, guid: 11175e0ebb339fb48be5c7aad691e519, type: 2}
+  recipes: []
+  objectives:
+  - instruction: Turn your LEFT palm up to open the Spawn Menu, then touch 'Frying
+      Pan'.
+    hint: Items appear on the counter after a moment.
+    type: 0
+    target: pan
+    count: 1
+  - instruction: Spawn an Egg.
+    hint: 
+    type: 0
+    target: egg
+    count: 1
+  - instruction: Grab the Egg, touch it to the pan, choose 'Crack', then tap it down
+      twice.
+    hint: 'Careful: a wrong choice turns the egg into sludge (a mistake). Bin it
+      and try again.'
+    type: 1
+    target: egg_in_pan
+    count: 1
+  - instruction: Put the pan on the burner, choose 'Fry', and take it off when the
+      ring turns GREEN.
+    hint: Too early = undercooked, too late = overcooked, much too late = burnt.
+      Each mistake costs time.
+    type: 1
+    target: fried_egg_pan
+    count: 1
+  - instruction: Spawn a Plate, touch the pan to it, choose 'Serve' and tilt the
+      pan over the plate.
+    hint: 
+    type: 1
+    target: fried_egg
+    count: 1
+  failItemIds:
+  - sludge
+  - burnt_pan
+  ruinedFoodFailsMission: 0
+  resultDelaySeconds: 2.5

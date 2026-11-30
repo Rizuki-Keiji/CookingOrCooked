@@ -1,0 +1,90 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 0}
+  m_Name: Recipes_FriedEgg
+  m_EditorClassIdentifier: Assembly-CSharp:CookingMR:RecipeBook
+  recipes:
+  - itemA: egg
+    itemB: pan
+    action: Crack
+    resultItem: egg_in_pan
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Chop
+    - Boil
+    gesture: 2
+    gestureAmount: 2
+    toolItem: egg
+    gestureHint: Tap the egg down on the pan 2 times
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: sludge
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: egg_in_pan
+    itemB: stove
+    action: Fry
+    resultItem: fried_egg_pan
+    consumeA: 1
+    consumeB: 0
+    decoyActions:
+    - Boil
+    - Freeze
+    gesture: 5
+    gestureAmount: 2
+    toolItem: egg_in_pan
+    gestureHint: Keep the pan on the burner. Take it off when the ring is GREEN
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: burnt_pan
+    failOnWrongAction: 0
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 6
+    overcookedResultItem: 
+    offHeatGrace: 6
+  - itemA: fried_egg_pan
+    itemB: plate
+    action: Serve
+    resultItem: fried_egg
+    consumeA: 1
+    consumeB: 1
+    decoyActions:
+    - Pour back
+    - Chop
+    gesture: 4
+    gestureAmount: 1
+    toolItem: fried_egg_pan
+    gestureHint: Tilt the pan over the plate to slide the egg out
+    maxTiltAngle: 0
+    alsoSpawnItem: 
+    cutSize: 0.005
+    requiredSurface: board
+    failResultItem: sludge
+    failOnWrongAction: 1
+    failOnGestureTimeout: 1
+    cookSeconds: 6
+    perfectSeconds: 4
+    burnSeconds: 5
+    overcookedResultItem: 
+    offHeatGrace: 6

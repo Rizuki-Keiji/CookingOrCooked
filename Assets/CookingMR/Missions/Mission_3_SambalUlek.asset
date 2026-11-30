@@ -1,0 +1,98 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd694de5dfe77994da45532c0b7722f3, type: 3}
+  m_Name: Mission_3_SambalUlek
+  m_EditorClassIdentifier: Assembly-CSharp::CookingMR.MissionDefinition
+  menuIndex: 3
+  menuLabel: Sambal Ulek
+  locked: 0
+  missionName: 'Mission 3: Sambal Terasi Ulek'
+  description: 'Peel the bawang, cut the cabai and tomat, toast the terasi, then
+    ulek everything in the cobek in two rounds: coarse first, then smooth.'
+  timeLimitSeconds: 300
+  difficulty:
+    timeLimitSeconds: 480
+    showHints: 1
+    decoyCount: -1
+    gestureAmountScale: 1
+    mistakeTimePenalty: 10
+    maxMistakes: 0
+    forgiving: 0
+  spawnableItemIds:
+  - shallot
+  - garlic
+  - rawit
+  - chili
+  - tomato
+  - terasi
+  - salt
+  - knife
+  - board
+  - cobek
+  - ulekan
+  - stove
+  recipeBooks:
+  - {fileID: 11400000, guid: 2197821023b6b2b4688d2ebf5075c174, type: 2}
+  recipes: []
+  objectives:
+  - instruction: Peel a Bawang Merah with the Pisau.
+    hint: 
+    type: 1
+    target: peeled_shallot
+    count: 1
+  - instruction: Geprek a Bawang Putih with the flat of the knife, then peel it.
+    hint: 
+    type: 1
+    target: peeled_garlic
+    count: 1
+  - instruction: Cut a Cabai Merah roughly on the Talenan (3 cuts).
+    hint: Fingers near the blade = mistake. Evenly sized pieces = higher score.
+    type: 1
+    target: chili_rough
+    count: 1
+  - instruction: Put the shallot, the garlic, the Cabai Rawit and the cut cabai into
+      the Cobek, in that order.
+    hint: 
+    type: 1
+    target: cobek_s4
+    count: 1
+  - instruction: Shake Salt over the cobek 3 times.
+    hint: 
+    type: 1
+    target: cobek_s5
+    count: 1
+  - instruction: 'Ulek: press the Ulekan down into the Cobek and rub it around until
+      it is a coarse paste.'
+    hint: The cobek is heavy stone and won't slide, so push down while you grind.
+    type: 1
+    target: sambal_kasar
+    count: 1
+  - instruction: Light the stove and hold the Terasi over the flame to toast it.
+    hint: 
+    type: 1
+    target: terasi_bakar
+    count: 1
+  - instruction: Cut a Tomat on the Talenan (3 cuts).
+    hint: 
+    type: 1
+    target: tomato_cut
+    count: 1
+  - instruction: Add the tomato, then the toasted terasi, and ulek again until smooth.
+    hint: 
+    type: 1
+    target: sambal_ulek
+    count: 1
+  failItemIds:
+  - sludge
+  - burnt_pan
+  ruinedFoodFailsMission: 0
+  resultDelaySeconds: 2.5

@@ -1,0 +1,100 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fd694de5dfe77994da45532c0b7722f3, type: 3}
+  m_Name: Mission_2_NasiSambal
+  m_EditorClassIdentifier: Assembly-CSharp::CookingMR.MissionDefinition
+  menuIndex: 2
+  menuLabel: Nasi & Sambal
+  locked: 0
+  missionName: 'Mission 2: Nasi & Sambal Bawang'
+  description: Wash and cook rice, peel and slice bawang, ulek a sambal, then plate
+    the rice with the centong. Cut size gives your score; fingers near the knife
+    are mistakes.
+  timeLimitSeconds: 300
+  difficulty:
+    timeLimitSeconds: 600
+    showHints: 1
+    decoyCount: -1
+    gestureAmountScale: 1
+    mistakeTimePenalty: 10
+    maxMistakes: 0
+    forgiving: 0
+  spawnableItemIds:
+  - pot_rice
+  - water
+  - strainer
+  - stove
+  - shallot
+  - garlic
+  - chili
+  - knife
+  - board
+  - cobek
+  - ulekan
+  - centong
+  - plate
+  recipeBooks:
+  - {fileID: 11400000, guid: f71bf010f26d23e49a37890dab545aff, type: 2}
+  recipes: []
+  objectives:
+  - instruction: 'Wash the rice: pour water into the rice pot, swirl it over the
+      Saringan, then tilt gently to drain.'
+    hint: Tip the pot too far while draining and the rice falls out (a mistake).
+    type: 1
+    target: washed_rice
+    count: 1
+  - instruction: Pour in fresh water and cook the rice on the stove. Take it off
+      when the ring is GREEN.
+    hint: 
+    type: 1
+    target: cooked_rice
+    count: 1
+  - instruction: 'Peel a Bawang Merah: touch it with the Pisau, choose ''Peel'' and
+      scrape.'
+    hint: 
+    type: 1
+    target: peeled_shallot
+    count: 1
+  - instruction: 'Put it on the Talenan and slice it: 5 straight cuts, about 5 mm
+      apart.'
+    hint: Hold the food with curled fingertips (claw grip). Fingers near the blade
+      = mistake. Even slices = higher score.
+    type: 1
+    target: sliced_shallot
+    count: 1
+  - instruction: Geprek a Bawang Putih with the flat of the knife, then peel it.
+    hint: 
+    type: 1
+    target: peeled_garlic
+    count: 1
+  - instruction: 'Slice a Cabai on the Talenan: 5 cuts, about 8 mm apart.'
+    hint: 
+    type: 1
+    target: sliced_chili
+    count: 1
+  - instruction: Put the shallot, then the garlic, then the chili in the Cobek and
+      grind them with the Ulekan.
+    hint: 
+    type: 1
+    target: sambal
+    count: 1
+  - instruction: Scoop rice with the Centong and put it on a Plate.
+    hint: 
+    type: 1
+    target: nasi_plate
+    count: 1
+  failItemIds:
+  - sludge
+  - burnt_pan
+  - burnt_rice
+  ruinedFoodFailsMission: 0
+  resultDelaySeconds: 2.5

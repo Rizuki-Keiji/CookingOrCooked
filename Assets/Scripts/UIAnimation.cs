@@ -49,11 +49,14 @@ public class UIAnimation : MonoBehaviour
     private IEnumerator CascadeOpenRoutine()
     {
         canvasGroup.alpha = 1f;
+        canvasGroup.interactable = true;
+        canvasGroup.blocksRaycasts = true;
         panelRect.anchoredPosition = originalPanelPos;
 
         Vector2[] targetPositions = new Vector2[menuButtons.Length];
         for (int i = 0; i < menuButtons.Length; i++)
         {
+            if (menuButtons[i] == null) continue;
             targetPositions[i] = new Vector2(0, startY - (i * spacing));
             menuButtons[i].anchoredPosition = new Vector2(0, targetPositions[i].y + spawnOffset);
             menuButtons[i].localScale = Vector3.zero;
@@ -61,7 +64,7 @@ public class UIAnimation : MonoBehaviour
 
         for (int i = 0; i < menuButtons.Length; i++)
         {
-            StartCoroutine(AnimateButtonIn(menuButtons[i], targetPositions[i]));
+            if (menuButtons[i] != null) StartCoroutine(AnimateButtonIn(menuButtons[i], targetPositions[i]));
             yield return new WaitForSeconds(cascadeDelay);
         }
     }
@@ -81,7 +84,10 @@ public class UIAnimation : MonoBehaviour
     private IEnumerator SwipeCloseRoutine(Vector2 direction, System.Action onComplete)
     {
         // Multiply the exact swipe direction by the close distance
-        Vector2 targetPos = originalPanelPos + (direction * closeSwipeDistance); 
+        Vector2 targetPos = originalPanelPos + (direction * closeSwipeDistance);
+        // FIX: a closing menu could still be pressed (a mission could start twice)
+        canvasGroup.interactable = false;
+        canvasGroup.blocksRaycasts = false;
         
         while (canvasGroup.alpha > 0.05f)
         {
